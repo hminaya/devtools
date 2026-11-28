@@ -76,6 +76,10 @@ The few tools that call an external API (iOS App Lookup and API Tester) send inp
 *   **Unicode Escape / Unescape:** Convert text to \uXXXX and \u{XXXXX} Unicode escapes and back, including emoji and surrogate pairs
 *   **Morse Code Translator:** Convert text to ITU-R M.1677-1 Morse code and back. Supports letters, digits, common punctuation, and word breaks
 
+### Obfuscation
+*   **JavaScript Obfuscator:** Shorten variable names and compact a JavaScript function, script, or module locally in your browser
+*   **PHP Obfuscator:** Shorten eligible local variable names and encode plain strings in PHP snippets, scripts, and templates in your browser
+
 ### Generators
 *   **Password Generator:** Generate secure random passwords
 *   **UUID Generator:** Generate UUIDs across all RFC 9562 versions: nil, v1, v2, v3, v4, v5, v6, v7, and v8

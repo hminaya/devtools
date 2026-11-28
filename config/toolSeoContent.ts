@@ -18,6 +18,59 @@ export interface ToolSeoContent {
 }
 
 export const TOOL_SEO_CONTENT: Partial<Record<string, ToolSeoContent>> = {
+  'php-obfuscator': {
+    overview: 'Obfuscate a PHP snippet, script, or mixed HTML/PHP template in your browser. A worker parses the source, shortens eligible local variables, encodes plain quoted strings as hexadecimal byte escapes, and strips ordinary comments.',
+    steps: [
+      'Paste PHP source, open a local file, or load the three-file ticket booking example. Select an example file to explore the entry point, pricing functions, or confirmation template.',
+      'Select Obfuscate to transform the source and review any parser error.',
+      'Copy the output or download the transformed file.',
+    ],
+    details: [
+      {
+        title: 'Which variables are renamed?',
+        body: 'Renaming applies to simple function and method bodies with direct variable access. Parameters keep their names for named arguments. Functions with calls, closures, global declarations, or dynamic variable access retain their variable names.',
+      },
+      {
+        title: 'Which strings are encoded?',
+        body: 'Plain, single-line quoted strings are rewritten using UTF-8 byte escapes. Interpolated strings, existing escape sequences, and heredocs keep their spelling. PHPDoc comments and template HTML are preserved.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Do I need to include an opening PHP tag?',
+        answer: 'A pasted function can omit the opening tag. For scripts and mixed HTML/PHP templates, include the tags as they appear in the file.',
+      },
+    ],
+  },
+  'js-obfuscator': {
+    overview: 'The JavaScript Obfuscator parses a pasted function, script, or module, replaces eligible variable and function names with shorter identifiers, and removes unnecessary whitespace and ordinary comments. The transformation runs in a browser worker, and pasted code stays on your device.',
+    steps: [
+      'Paste a function, open a local JavaScript file, or select Load example to try three connected modules one file at a time.',
+      'Function and top-level renaming are on by default. Turn off either option to preserve those names.',
+      'Select Obfuscate, then copy or download the output. Downloaded modules keep their filenames so relative imports still resolve.',
+    ],
+    details: [
+      {
+        title: 'Which names are preserved?',
+        body: 'Object property names, public module export names, and import paths are preserved. A default import’s local name can be shortened, as shown in the example. For a named import, the dependency’s exported name stays in the import declaration and the local binding can be shortened. Turn off top-level renaming if other scripts use the file’s global names. Turn off function renaming if code depends on Function.name or you need the original names in stack traces.',
+      },
+      {
+        title: 'How much does it hide?',
+        body: 'Shorter names make code harder to read at a glance. Literal values remain available in the output, and anyone who receives the JavaScript can inspect it.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can I paste TypeScript or JSX?',
+        answer: 'Paste plain JavaScript. Compile TypeScript or JSX to JavaScript first.',
+      },
+      {
+        question: 'Does the tool run the pasted code?',
+        answer: 'The tool parses and rewrites the code without executing it.',
+      },
+    ],
+    references: [{ label: 'Terser API reference', href: 'https://terser.org/docs/api-reference/' }],
+  },
   'json-prettifier': {
     overview: 'This formatter parses JSON with the browser’s built-in JSON parser, then serializes it with consistent two-space indentation. It can also remove insignificant whitespace for compact storage or transport. Your input is processed in the current browser tab and is not uploaded by this tool.',
     steps: [

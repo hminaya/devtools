@@ -59,6 +59,11 @@ Markdown mirrors of every tool page hosted on this site are available for AI con
 - [Unicode Escape / Unescape](https://www.developers.do/tools/unicode-escape): Convert text to \uXXXX and \u{XXXXX} Unicode escapes and back — handles emoji and surrogate pairs
 - [Morse Code Translator](https://www.developers.do/tools/morse-code-translator): Convert text to ITU-R M.1677-1 Morse code and back — supports letters, digits, common punctuation, and word breaks
 
+### Obfuscation
+
+- [JavaScript Obfuscator](https://www.developers.do/tools/js-obfuscator): Rename JavaScript variables and compact a function, script, or module locally in your browser
+- [PHP Obfuscator](https://www.developers.do/tools/php-obfuscator): Shorten local variable names and encode plain strings in PHP snippets, scripts, and templates
+
 ### Algorithms
 
 - [String Similarity](https://www.developers.do/tools/string-similarity): Compare strings using Jaro-Winkler, Levenshtein, Dice, and Hamming algorithms

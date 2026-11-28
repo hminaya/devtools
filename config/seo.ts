@@ -15,6 +15,7 @@ export const TOOL_CATEGORY_ORDER = [
   'AI Tools',
   'Algorithms',
   'Formatting',
+  'Obfuscation',
   'Generators',
   'Code & Schemas',
   'Networking',
@@ -43,6 +44,11 @@ export const TOOL_CATEGORIES: ToolCategory[] = [
     name: 'Formatting',
     slug: 'formatting',
     description: 'Format, validate, convert, and inspect JSON, XML, HTML, CSV, YAML, TOML, SQL, GraphQL, timestamps, stack traces, CSS, JavaScript, Markdown, SVG, and structured data. Includes string case conversion, text statistics, line sorting, escape/unescape, whitespace cleanup, HTML entities, Unicode escapes, Morse code, JSONPath, and data URI tools.',
+  },
+  {
+    name: 'Obfuscation',
+    slug: 'obfuscation',
+    description: 'Shorten identifiers and compact source code with browser-based obfuscation tools.',
   },
   {
     name: 'Generators',
