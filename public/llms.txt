@@ -122,6 +122,7 @@ Markdown mirrors of every tool page hosted on this site are available for AI con
 - [SHA-256/384/512 Hash](https://www.developers.do/tools/sha256-generator): Generate secure SHA-256, SHA-384, or SHA-512 hashes from text
 - [HMAC Generator](https://www.developers.do/tools/hmac-generator): Generate HMAC signatures with SHA-1, SHA-256, SHA-384, or SHA-512 — output as hex, base64, or base64url
 - [Clawdbot Security Scanner](https://www.developers.do/tools/clawdbot-security-scanner): Audit Clawdbot/Moltbot/OpenClaw configs for security vulnerabilities
+- [.env Validator & Diff](https://www.developers.do/tools/env-validator): Validate .env syntax, catch duplicates and leaked secrets, generate .env.example, diff two environments, and export to JSON, YAML, Docker Compose, or Kubernetes Secrets
 - [Certificate & CSR Decoder](https://www.developers.do/tools/csr-decoder): Decode X.509 certificates and PKCS#10 CSRs — subject, issuer, expiry, SANs, extensions, and key details
 
 ### SAML

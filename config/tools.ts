@@ -857,6 +857,15 @@ export const TOOLS: Tool[] = [
     updatedAt: '2026-06-28',
   },
   {
+    id: 'env-validator',
+    name: '.env Validator & Diff',
+    description: 'Validate .env syntax, catch duplicates and leaked secrets, generate .env.example, diff two environments, and export to JSON, YAML, Docker Compose, or Kubernetes Secrets',
+    route: '/tools/env-validator',
+    icon: '🔑',
+    category: 'Security',
+    updatedAt: '2026-12-13',
+  },
+  {
     id: 'saml-decoder',
     name: 'SAML Decoder',
     description: 'Decode SAML Requests/Responses from Base64 to readable XML',

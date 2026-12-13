@@ -119,6 +119,7 @@ The few tools that call an external API (iOS App Lookup and API Tester) send inp
 *   **HMAC Generator:** Generate HMAC signatures with SHA-1, SHA-256, SHA-384, or SHA-512 and output them as hex, base64, or base64url
 *   **Clawdbot Security Scanner:** Audit Clawdbot/Moltbot/OpenClaw configs for security vulnerabilities
 *   **Certificate & CSR Decoder:** Decode X.509 certificates and PKCS#10 CSRs, including subject, issuer, expiry, SANs, extensions, and key details
+*   **.env Validator & Diff:** Validate .env syntax, catch duplicates and leaked secrets, generate .env.example, diff two environments, and export to JSON, YAML, Docker Compose, or Kubernetes Secrets
 
 ### Data
 *   **OSS Data:** Open-source data tools for developers

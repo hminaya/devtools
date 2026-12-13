@@ -964,4 +964,45 @@ export const TOOL_SEO_CONTENT: Partial<Record<string, ToolSeoContent>> = {
       { label: 'MDN: Using the Fetch API', href: 'https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch' },
     ],
   },
+  'env-validator': {
+    overview: 'Validate dotenv (.env) files for syntax errors, duplicate keys, unquoted spaces, unresolved variable references, and leaked credentials without ever sending secrets off your device. Generate clean .env.example templates while preserving section comments and non-secret defaults, compare two .env files side-by-side to catch missing keys between local and production, and convert .env files into JSON, YAML, Docker Compose environment blocks, Kubernetes Secret manifests, or POSIX shell export scripts.',
+    steps: [
+      'Paste your .env file contents, load a local .env file from disk, or pick one of the built-in samples.',
+      'Review diagnostics in Validate & Inspect to fix syntax errors, duplicate keys, quoting issues, or exposed credentials.',
+      'Switch to .env.example & Export to generate a sanitized .env.example template or export to JSON, YAML, Docker Compose, Kubernetes Secrets, or shell exports.',
+      'Switch to Diff Two .env Files to compare staging, local, and production configurations and copy any missing keys.',
+    ],
+    details: [
+      {
+        title: 'Dotenv syntax & secret checks',
+        body: 'The parser checks variable names against POSIX identifier rules, catches missing "=" delimiters, flags unclosed quotes and unquoted spaces or "#" characters, detects duplicate keys where later lines silently override earlier ones, and warns when values match common secret patterns (AWS keys, GitHub tokens, Stripe keys, private keys, JWTs, or database URLs with credentials).',
+      },
+      {
+        title: 'Smart .env.example generation',
+        body: 'Generate shareable .env.example templates using empty values (KEY=), contextual placeholders (such as database connection string examples), or type hints (<number>, <true|false>). You can preserve comments and safe non-secret defaults like PORT or NODE_ENV while stripping sensitive values.',
+      },
+      {
+        title: '100% browser-only privacy',
+        body: 'Environment files contain production database passwords, API tokens, and signing secrets. All parsing, diffing, base64 encoding for Kubernetes Secrets, and file exports run strictly in browser memory with zero network uploads.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Are my .env secrets uploaded or logged anywhere?',
+        answer: 'No. All validation, diffing, and export formatting run locally in your browser. Nothing is transmitted to any server.',
+      },
+      {
+        question: 'How are duplicate keys handled?',
+        answer: 'Matching standard dotenv behavior, the validator flags every duplicate key with the line number it overrides and uses the last definition when exporting or diffing.',
+      },
+      {
+        question: 'What is the difference between K8s Secret export and YAML export?',
+        answer: 'YAML export produces a flat key-value mapping, while K8s Secret export generates a full v1 Secret manifest with UTF-8 Base64-encoded values under the data field and optional secret redaction.',
+      },
+    ],
+    references: [
+      { label: 'dotenv documentation', href: 'https://dotenvx.com/docs/env-file' },
+      { label: 'Kubernetes Secrets', href: 'https://kubernetes.io/docs/concepts/configuration/secret/' },
+    ],
+  },
 };
