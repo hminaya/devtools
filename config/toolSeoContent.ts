@@ -1005,4 +1005,45 @@ export const TOOL_SEO_CONTENT: Partial<Record<string, ToolSeoContent>> = {
       { label: 'Kubernetes Secrets', href: 'https://kubernetes.io/docs/concepts/configuration/secret/' },
     ],
   },
+  'url-parser': {
+    overview: 'Break down any URL into its protocol, credentials, hostname, port, path segments, query parameters, and hash fragment—and edit every piece interactively to rebuild a properly encoded URL in real time. Automatically decodes nested redirect URLs (such as OAuth redirect_uri or SAML callback parameters), pretty-prints JSON query values, parses hash fragment parameters, flags duplicate keys, and strips UTM and click-ID tracking parameters in one click.',
+    steps: [
+      'Paste a full URL, protocol-relative URL, or host-and-path string into the URL input box or choose a built-in sample.',
+      'Edit the protocol, hostname, port, pathname, hash fragment, or query parameter rows to rebuild the encoded URL live.',
+      'Expand nested redirect URLs or JSON payloads detected inside query parameter values, or click "Inspect nested URL" to drill directly into an embedded callback URL.',
+      'Use Sort A–Z, Deduplicate, Remove Empty, or Strip tracking params to clean up messy URLs, then copy the final URL or JSON summary.',
+    ],
+    details: [
+      {
+        title: 'Nested URL and JSON parameter inspection',
+        body: 'OAuth authorization links, SSO callbacks, and webhook URLs often pack full URLs or serialized JSON inside query parameters like redirect_uri, next, or filter. The parser automatically detects and decodes those values inline so you can read them without manual URL-decoding.',
+      },
+      {
+        title: 'One-click tracking parameter removal',
+        body: 'Common campaign and ad tracking parameters (utm_*, fbclid, gclid, msclkid, mc_cid, mc_eid, igshid, and more) are highlighted automatically and can be stripped with a single click while preserving functional parameters.',
+      },
+      {
+        title: '100% browser-based and private',
+        body: 'URLs frequently carry OAuth authorization codes, session tokens, signed S3 links, or internal staging hosts. Parsing and building use the browser WHATWG URL API locally with zero network requests.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'How does this differ from the URL Encoder / Decoder tool?',
+        answer: 'URL Encoder / Decoder converts raw text using encodeURIComponent and encodeURI, whereas URL Parser & Query String Builder breaks a full URL into editable components, manages individual query parameters (including duplicates and ordering), and decodes nested URLs or JSON values inside parameters.',
+      },
+      {
+        question: 'Does it preserve duplicate query parameter keys?',
+        answer: 'Yes. Duplicate keys like ?tag=a&tag=b are preserved in order, flagged with a Duplicate key badge, and represented as arrays in the JSON output—with an optional Deduplicate button if you want only the last value.',
+      },
+      {
+        question: 'What happens if I paste a URL without https://?',
+        answer: 'Host-only inputs like localhost:3000/api?debug=1 or example.com/search?q=test are parsed automatically using http:// for localhost/loopback addresses and https:// for other hosts.',
+      },
+    ],
+    references: [
+      { label: 'WHATWG URL Standard', href: 'https://url.spec.whatwg.org/' },
+      { label: 'MDN: URL API', href: 'https://developer.mozilla.org/en-US/docs/Web/API/URL' },
+    ],
+  },
 };

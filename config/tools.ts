@@ -984,6 +984,15 @@ export const TOOLS: Tool[] = [
     updatedAt: '2026-11-27',
   },
   {
+    id: 'url-parser',
+    name: 'URL Parser & Query String Builder',
+    description: 'Inspect URL components, decode nested redirect URLs and JSON params, strip tracking parameters, and build query strings interactively',
+    route: '/tools/url-parser',
+    icon: '🔗',
+    category: 'Networking',
+    updatedAt: '2026-12-13',
+  },
+  {
     id: 'oss-data',
     name: 'OSS Data',
     description: 'Open-source data tools for developers',
