@@ -3,9 +3,39 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { POPULAR_TOOL_IDS, TOOLS } from '../../config/tools';
-import { TOOL_CATEGORIES, getCategoryBySlug, getCategorySlug } from '../../config/seo';
+import { POPULAR_TOOL_IDS, TOOLS, type Tool } from '../../config/tools';
+import { TOOL_CATEGORIES } from '../../config/seo';
 import Logo from '../shared/Logo';
+
+const RECENT_TOOLS_KEY = 'recent_tools';
+const MAX_RECENT_TOOLS = 5;
+const MAX_RELATED_TOOLS = 4;
+
+function getToolsByIds(ids: readonly string[]): Tool[] {
+  return ids
+    .map((id) => TOOLS.find((tool) => tool.id === id))
+    .filter((tool): tool is Tool => Boolean(tool));
+}
+
+const POPULAR_TOOLS = getToolsByIds(POPULAR_TOOL_IDS);
+
+// Storage can be unavailable (private mode, blocked site data) or hold stale ids.
+function readRecentToolIds(): string[] {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(RECENT_TOOLS_KEY) ?? '[]');
+    return Array.isArray(stored) ? stored.filter((id) => TOOLS.some((tool) => tool.id === id)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentToolIds(ids: string[]) {
+  try {
+    localStorage.setItem(RECENT_TOOLS_KEY, JSON.stringify(ids));
+  } catch {
+    // The menu still works without remembering recent tools.
+  }
+}
 
 function SearchIcon() {
   return (
@@ -36,7 +66,8 @@ function Sidebar() {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
+  const [menuFilter, setMenuFilter] = useState('');
+  const [recentToolIds, setRecentToolIds] = useState<string[]>([]);
 
   const openSearch = useCallback(() => {
     triggerRef.current = document.activeElement as HTMLElement;
@@ -51,15 +82,21 @@ function Sidebar() {
   }, []);
 
   const currentTool = TOOLS.find((tool) => tool.route === pathname);
-  const categorySlug = pathname.split('/')[2];
-  const currentCategory = currentTool?.category || (categorySlug ? getCategoryBySlug(categorySlug)?.name : undefined);
+  const currentToolId = currentTool?.id;
 
   useEffect(() => {
     setIsMobileOpen(false);
-    if (currentCategory) {
-      setExpandedCategories((previous) => new Set(previous).add(currentCategory));
+    setMenuFilter('');
+
+    const recent = readRecentToolIds();
+    if (!currentToolId) {
+      setRecentToolIds(recent);
+      return;
     }
-  }, [currentCategory, pathname]);
+    const next = [currentToolId, ...recent.filter((id) => id !== currentToolId)].slice(0, MAX_RECENT_TOOLS);
+    saveRecentToolIds(next);
+    setRecentToolIds(next);
+  }, [currentToolId, pathname]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -121,21 +158,55 @@ function Sidebar() {
     ).slice(0, 12);
   }, [searchQuery]);
 
-  const toggleCategory = (category: string) => {
-    setExpandedCategories((previous) => {
-      const next = new Set(previous);
-      if (next.has(category)) next.delete(category);
-      else next.add(category);
-      return next;
-    });
+  const filterQuery = menuFilter.trim().toLowerCase();
+  const menuCategories = TOOL_CATEGORIES.map((category) => ({
+    ...category,
+    tools: TOOLS.filter(
+      (tool) => tool.category === category.name && `${tool.name} ${tool.category}`.toLowerCase().includes(filterQuery)
+    ),
+  })).filter((category) => category.tools.length > 0);
+
+  // The first group follows context: related tools on a tool page, otherwise
+  // recently used tools, or the popular ones for a first visit.
+  const relatedTools = currentTool
+    ? TOOLS.filter((tool) => tool.category === currentTool.category && tool.id !== currentTool.id && !tool.external)
+        .slice(0, MAX_RELATED_TOOLS)
+    : [];
+  const recentTools = getToolsByIds(recentToolIds);
+  const contextGroup =
+    currentTool && relatedTools.length > 0
+      ? { title: `Goes with ${currentTool.name}`, tools: relatedTools }
+      : recentTools.length > 0
+        ? { title: 'Recent', tools: recentTools }
+        : { title: 'Popular', tools: POPULAR_TOOLS };
+
+  const renderMenuItem = (tool: Tool) => {
+    const isCurrent = tool.id === currentToolId;
+    const className = `flex min-h-10 items-center gap-3 rounded-lg px-2.5 py-1.5 text-sm leading-tight transition-colors ${
+      isCurrent ? 'bg-blue-600 font-semibold text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'
+    }`;
+    const content = (
+      <>
+        <span className="w-6 shrink-0 text-center text-base leading-none" aria-hidden="true">{tool.icon}</span>
+        <span className="min-w-0">{tool.name}</span>
+        {tool.external && <span className="ml-auto text-xs text-slate-400" aria-hidden="true">↗</span>}
+      </>
+    );
+
+    return (
+      <li key={tool.id}>
+        {tool.external ? (
+          <a href={tool.route} target="_blank" rel="noopener noreferrer" className={className}>{content}</a>
+        ) : (
+          <Link href={tool.route} prefetch={false} className={className} aria-current={isCurrent ? 'page' : undefined}>
+            {content}
+          </Link>
+        )}
+      </li>
+    );
   };
 
-  const linkClass = (route: string) =>
-    `group flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
-      pathname === route
-        ? 'bg-white/10 font-semibold text-white'
-        : 'text-slate-300 hover:bg-white/5 hover:text-white'
-    }`;
+  const groupHeadingClass = 'sticky top-0 z-10 flex items-baseline justify-between gap-3 bg-slate-950 px-2.5 pb-1.5 pt-4 text-[13px] font-semibold text-slate-400';
 
   const navigation = (
     <>
@@ -148,74 +219,60 @@ function Sidebar() {
           </div>
         </Link>
 
-        <button
-          type="button"
-          className="mt-5 flex w-full items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-left text-sm text-slate-300 transition hover:border-white/20 hover:bg-white/10"
-          onClick={() => openSearch()}
-        >
-          <SearchIcon />
-          <span className="flex-1">Find a tool</span>
-          <kbd className="rounded border border-white/10 bg-slate-950/40 px-1.5 py-0.5 text-[10px] text-slate-400">⌘K</kbd>
-        </button>
+        <div className="mt-5 flex gap-2">
+          <input
+            type="search"
+            value={menuFilter}
+            onChange={(event) => setMenuFilter(event.target.value)}
+            className="h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-white/5 px-3.5 text-base text-white placeholder:text-slate-400 lg:text-sm"
+            placeholder="Filter this menu"
+            aria-label="Filter this menu"
+            autoComplete="off"
+            spellCheck={false}
+          />
+          <button
+            type="button"
+            className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 text-slate-300 transition hover:bg-white/10 hover:text-white"
+            aria-label="Search tools"
+            title="Search tools"
+            onClick={() => openSearch()}
+          >
+            <SearchIcon />
+            <kbd className="hidden font-sans text-xs text-slate-400 lg:inline">⌘K</kbd>
+          </button>
+        </div>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Tool navigation">
-        <Link href="/" prefetch={false} className={linkClass('/')}>
-          <span className="grid h-7 w-7 place-items-center rounded-md bg-white/5 text-sm" aria-hidden="true">⌂</span>
-          <span>Home</span>
-        </Link>
+      <nav className="flex-1 overflow-y-auto px-2.5 pb-5" aria-label="Tool navigation">
+        {!filterQuery && (
+          <section aria-labelledby="menu-context-heading">
+            <h2 id="menu-context-heading" className={groupHeadingClass}>
+              <span className="truncate">{contextGroup.title}</span>
+            </h2>
+            <ul>{contextGroup.tools.map(renderMenuItem)}</ul>
+          </section>
+        )}
 
-        <p className="mb-2 mt-6 px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">Categories</p>
-        <div className="space-y-1">
-          {TOOL_CATEGORIES.map((category) => {
-            const tools = TOOLS.filter((tool) => tool.category === category.name);
-            const isExpanded = expandedCategories.has(category.name);
-            const isActive = currentCategory === category.name;
+        {menuCategories.map((category) => (
+          <section key={category.slug} aria-labelledby={`menu-${category.slug}-heading`}>
+            <h2 id={`menu-${category.slug}-heading`} className={groupHeadingClass}>
+              <Link
+                href={`/tools/${category.slug}`}
+                prefetch={false}
+                className="hover:text-white hover:underline"
+                aria-current={pathname === `/tools/${category.slug}` ? 'page' : undefined}
+              >
+                {category.name}
+              </Link>
+              <span className="font-normal tabular-nums">{category.tools.length}</span>
+            </h2>
+            <ul>{category.tools.map(renderMenuItem)}</ul>
+          </section>
+        ))}
 
-            return (
-              <div key={category.name}>
-                <button
-                  type="button"
-                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-white/10 text-white'
-                      : 'text-slate-300 hover:bg-white/5 hover:text-white'
-                  }`}
-                  aria-expanded={isExpanded}
-                  onClick={() => toggleCategory(category.name)}
-                >
-                  <span className={`text-xs transition-transform ${isExpanded ? 'rotate-90' : ''}`} aria-hidden="true">›</span>
-                  <span className="truncate">{category.name}</span>
-                  <span className="ml-auto text-xs tabular-nums text-slate-500">{tools.length}</span>
-                </button>
-
-                {isExpanded && (
-                  <div className="ml-5 mt-1 space-y-0.5 border-l border-white/10 pl-2">
-                    <Link
-                      href={`/tools/${getCategorySlug(category.name)}`}
-                      prefetch={false}
-                      className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold text-blue-300 transition-colors hover:bg-white/5 hover:text-blue-200"
-                    >
-                      <span>View all {category.name}</span>
-                      <span aria-hidden="true">→</span>
-                    </Link>
-                    {tools.map((tool) => tool.external ? (
-                      <a key={tool.id} href={tool.route} target="_blank" rel="noopener noreferrer" className={linkClass(tool.route)}>
-                        <span className="text-base" aria-hidden="true">{tool.icon}</span>
-                        <span className="truncate">{tool.name}</span>
-                      </a>
-                    ) : (
-                      <Link key={tool.id} href={tool.route} prefetch={false} className={linkClass(tool.route)}>
-                        <span className="text-base" aria-hidden="true">{tool.icon}</span>
-                        <span className="truncate">{tool.name}</span>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+        {menuCategories.length === 0 && (
+          <p className="px-2.5 py-5 text-sm text-slate-400" role="status">No tool matches “{menuFilter.trim()}”.</p>
+        )}
       </nav>
 
       <div className="border-t border-white/10 p-4 text-xs text-slate-500">
@@ -260,8 +317,8 @@ function Sidebar() {
 
       <aside
         id="mobile-navigation"
-        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-72 max-w-[88vw] flex-col bg-slate-950 shadow-2xl transition-transform duration-200 lg:static lg:z-auto lg:w-72 lg:max-w-none lg:shrink-0 lg:translate-x-0 lg:shadow-none ${
-          isMobileOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-72 max-w-[88vw] flex-col bg-slate-950 shadow-2xl transition-[transform,visibility] duration-200 lg:visible lg:static lg:z-auto lg:w-72 lg:max-w-none lg:shrink-0 lg:translate-x-0 lg:shadow-none ${
+          isMobileOpen ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
         {navigation}
