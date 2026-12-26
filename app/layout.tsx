@@ -42,7 +42,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <head>
         {/* Structured Data */}
         <script
@@ -94,7 +94,7 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">Skip to main content</a>
         <div className="min-h-screen lg:flex lg:h-screen">
           <Sidebar />
-          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 bg-slate-50 pt-16 lg:overflow-auto lg:pt-0">
+          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 bg-slate-50 peer-data-[list-open=true]:max-lg:hidden lg:overflow-auto">
             <div className="min-h-full flex flex-col">
               <div className="flex-1">
                 {children}

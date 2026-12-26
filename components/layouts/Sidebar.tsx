@@ -2,9 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { POPULAR_TOOL_IDS, TOOLS, type Tool } from '../../config/tools';
 import { TOOL_CATEGORIES } from '../../config/seo';
+import { describeResultCount } from '../../utils/toolSearch';
+import HighlightedName from '../search/HighlightedName';
+import ToolSearchField from '../search/ToolSearchField';
+import { TOOL_SEARCH_INPUT_ID, TOOL_SEARCH_LIST_ID, getResultId, useToolSearch } from '../search/useToolSearch';
 import Logo from '../shared/Logo';
 
 const RECENT_TOOLS_KEY = 'recent_tools';
@@ -18,6 +22,11 @@ function getToolsByIds(ids: readonly string[]): Tool[] {
 }
 
 const POPULAR_TOOLS = getToolsByIds(POPULAR_TOOL_IDS);
+
+const MENU_CATEGORIES = TOOL_CATEGORIES.map((category) => ({
+  ...category,
+  tools: TOOLS.filter((tool) => tool.category === category.name),
+}));
 
 // Storage can be unavailable (private mode, blocked site data) or hold stale ids.
 function readRecentToolIds(): string[] {
@@ -37,56 +46,46 @@ function saveRecentToolIds(ids: string[]) {
   }
 }
 
-function SearchIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-4 w-4">
-      <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
-      <path d="m16.5 16.5 4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function MenuIcon({ open }: { open: boolean }) {
-  return open ? (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5">
-      <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  ) : (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5">
-      <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 function Sidebar() {
   const pathname = usePathname();
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLElement | null>(null);
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [menuFilter, setMenuFilter] = useState('');
+  // The homepage has its own, larger search field, so the menu leaves it out there.
+  const isHome = pathname === '/';
+  const search = useToolSearch();
+  const { query, setQuery, found, selectedIndex } = search;
+  const isSearching = search.isSearching && !isHome;
+  // Below the lg breakpoint the menu takes the place of the page instead of sitting beside it.
+  const [isListOpen, setIsListOpen] = useState(false);
   const [recentToolIds, setRecentToolIds] = useState<string[]>([]);
-
-  const openSearch = useCallback(() => {
-    triggerRef.current = document.activeElement as HTMLElement;
-    setIsSearchOpen(true);
-    window.setTimeout(() => searchInputRef.current?.focus(), 0);
-  }, []);
-
-  const closeSearch = useCallback(() => {
-    setIsSearchOpen(false);
-    setSearchQuery('');
-    window.setTimeout(() => triggerRef.current?.focus(), 0);
-  }, []);
+  const savedScroll = useRef({ pathname, top: 0 });
+  const navRef = useRef<HTMLElement>(null);
 
   const currentTool = TOOLS.find((tool) => tool.route === pathname);
   const currentToolId = currentTool?.id;
 
+  const showList = () => {
+    if (!isListOpen) savedScroll.current = { pathname, top: window.scrollY };
+    setIsListOpen(true);
+  };
+
+  const toggleMenu = () => {
+    if (isListOpen) {
+      setIsListOpen(false);
+    } else {
+      setQuery('');
+      showList();
+    }
+  };
+
+  const handleSearchChange = (next: string) => {
+    setQuery(next);
+    navRef.current?.scrollTo({ top: 0, behavior: 'instant' });
+    if (next.trim()) showList();
+    else setIsListOpen(false);
+  };
+
   useEffect(() => {
-    setIsMobileOpen(false);
-    setMenuFilter('');
+    setIsListOpen(false);
+    if (isHome) setQuery('');
 
     const recent = readRecentToolIds();
     if (!currentToolId) {
@@ -96,75 +95,38 @@ function Sidebar() {
     const next = [currentToolId, ...recent.filter((id) => id !== currentToolId)].slice(0, MAX_RECENT_TOOLS);
     saveRecentToolIds(next);
     setRecentToolIds(next);
-  }, [currentToolId, pathname]);
+  }, [currentToolId, isHome, pathname]);
+
+  // Start the list at its top. On closing, go back to the same spot on the same page,
+  // or to the top of a newly picked one.
+  const wasListOpen = useRef(false);
+  useEffect(() => {
+    if (wasListOpen.current === isListOpen) return;
+    wasListOpen.current = isListOpen;
+    const isSamePage = savedScroll.current.pathname === window.location.pathname;
+    window.scrollTo({ top: !isListOpen && isSamePage ? savedScroll.current.top : 0, behavior: 'instant' });
+  }, [isListOpen]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      const isTyping = target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA' || target?.isContentEditable;
+      const isTyping = Boolean(target?.closest('input, textarea, select')) || target?.isContentEditable;
+      const isShortcut =
+        ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') || (event.key === '/' && !isTyping);
 
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      if (isShortcut) {
         event.preventDefault();
-        openSearch();
-      } else if (event.key === '/' && !isTyping) {
-        event.preventDefault();
-        openSearch();
+        const input = document.getElementById(TOOL_SEARCH_INPUT_ID) as HTMLInputElement | null;
+        input?.focus();
+        input?.select();
       } else if (event.key === 'Escape') {
-        setIsSearchOpen(false);
-        setIsMobileOpen(false);
+        setIsListOpen(false);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('open_tool_search', openSearch);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('open_tool_search', openSearch);
-    };
-  }, [openSearch]);
-
-  useEffect(() => {
-    if (!isSearchOpen) return;
-    const handleTrap = (event: KeyboardEvent) => {
-      if (event.key !== 'Tab' || !dialogRef.current) return;
-      const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
-        'button, a[href], input, [tabindex]:not([tabindex="-1"])'
-      );
-      if (focusable.length === 0) return;
-      const first = focusable[0]!;
-      const last = focusable[focusable.length - 1]!;
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    window.addEventListener('keydown', handleTrap);
-    return () => window.removeEventListener('keydown', handleTrap);
-  }, [isSearchOpen]);
-
-  const results = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) {
-      return POPULAR_TOOL_IDS
-        .map((id) => TOOLS.find((tool) => tool.id === id))
-        .filter((tool): tool is (typeof TOOLS)[number] => Boolean(tool));
-    }
-
-    return TOOLS.filter((tool) =>
-      `${tool.name} ${tool.description} ${tool.category}`.toLowerCase().includes(query)
-    ).slice(0, 12);
-  }, [searchQuery]);
-
-  const filterQuery = menuFilter.trim().toLowerCase();
-  const menuCategories = TOOL_CATEGORIES.map((category) => ({
-    ...category,
-    tools: TOOLS.filter(
-      (tool) => tool.category === category.name && `${tool.name} ${tool.category}`.toLowerCase().includes(filterQuery)
-    ),
-  })).filter((category) => category.tools.length > 0);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   // The first group follows context: related tools on a tool page, otherwise
   // recently used tools, or the popular ones for a first visit.
@@ -206,178 +168,143 @@ function Sidebar() {
     );
   };
 
-  const groupHeadingClass = 'sticky top-0 z-10 flex items-baseline justify-between gap-3 bg-slate-950 px-2.5 pb-1.5 pt-4 text-[13px] font-semibold text-slate-400';
+  const groupHeadingClass = 'top-0 z-10 flex items-baseline lg:sticky justify-between gap-3 bg-slate-950 px-2.5 pb-1.5 pt-4 text-[13px] font-semibold text-slate-400';
 
-  const navigation = (
+  const searchResults = (
     <>
-      <div className="border-b border-white/10 px-4 py-5">
-        <Link href="/" prefetch={false} className="flex items-center gap-3" aria-label="developers.do home">
-          <Logo size={34} />
-          <div>
-            <span className="block text-base font-bold tracking-tight text-white">developers.do</span>
-            <span className="block text-xs text-slate-400">Tools for building things</span>
-          </div>
-        </Link>
+      <p role="status" className={found.results.length > 0 ? 'px-2.5 pb-1.5 pt-4 text-[13px] font-semibold text-slate-400' : 'px-2.5 py-5 text-sm text-slate-300'}>
+        {found.results.length > 0
+          ? describeResultCount(found)
+          : 'Nothing found. Try the kind of data you have, like “json” or “certificate”.'}
+      </p>
+      {found.results.length > 0 && (
+        <div id={TOOL_SEARCH_LIST_ID} role="listbox" aria-label="Matching tools">
+          {found.results.map(({ tool, note }, index) => {
+            const isCurrent = tool.id === currentToolId;
+            const isSelected = index === selectedIndex;
+            const linkProps = {
+              id: getResultId(index),
+              role: 'option',
+              'aria-selected': isSelected,
+              className: `flex min-h-12 items-center gap-3 rounded-lg px-2.5 py-1.5 text-sm leading-tight ${
+                isCurrent ? 'bg-blue-600 font-semibold text-white' : isSelected ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'
+              } ${isSelected ? 'ring-1 ring-inset ring-slate-400' : ''}`,
+            };
+            const content = (
+              <>
+                <span className="w-6 shrink-0 text-center text-base leading-none" aria-hidden="true">{tool.icon}</span>
+                <span className="min-w-0">
+                  <HighlightedName name={tool.name} query={query} markClassName={`bg-transparent ${isCurrent ? 'text-white' : 'text-blue-300'}`} />
+                  <span className={`mt-0.5 block text-xs font-normal ${isCurrent ? 'text-blue-100' : 'text-slate-400'}`}>
+                    {note ?? tool.category}
+                  </span>
+                </span>
+                {tool.external && <span className="ml-auto text-xs text-slate-400" aria-hidden="true">↗</span>}
+              </>
+            );
 
-        <div className="mt-5 flex gap-2">
-          <input
-            type="search"
-            value={menuFilter}
-            onChange={(event) => setMenuFilter(event.target.value)}
-            className="h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-white/5 px-3.5 text-base text-white placeholder:text-slate-400 lg:text-sm"
-            placeholder="Filter this menu"
-            aria-label="Filter this menu"
-            autoComplete="off"
-            spellCheck={false}
-          />
-          <button
-            type="button"
-            className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 text-slate-300 transition hover:bg-white/10 hover:text-white"
-            aria-label="Search tools"
-            title="Search tools"
-            onClick={() => openSearch()}
-          >
-            <SearchIcon />
-            <kbd className="hidden font-sans text-xs text-slate-400 lg:inline">⌘K</kbd>
-          </button>
+            return tool.external ? (
+              <a key={tool.id} {...linkProps} href={tool.route} target="_blank" rel="noopener noreferrer">{content}</a>
+            ) : (
+              <Link key={tool.id} {...linkProps} href={tool.route} prefetch={false}>{content}</Link>
+            );
+          })}
         </div>
-      </div>
+      )}
+    </>
+  );
 
-      <nav className="flex-1 overflow-y-auto px-2.5 pb-5" aria-label="Tool navigation">
-        {!filterQuery && (
-          <section aria-labelledby="menu-context-heading">
-            <h2 id="menu-context-heading" className={groupHeadingClass}>
-              <span className="truncate">{contextGroup.title}</span>
-            </h2>
-            <ul>{contextGroup.tools.map(renderMenuItem)}</ul>
-          </section>
-        )}
+  const browseMenu = (
+    <>
+      <section aria-labelledby="menu-context-heading">
+        <h2 id="menu-context-heading" className={groupHeadingClass}>
+          <span className="truncate">{contextGroup.title}</span>
+        </h2>
+        <ul>{contextGroup.tools.map(renderMenuItem)}</ul>
+      </section>
 
-        {menuCategories.map((category) => (
-          <section key={category.slug} aria-labelledby={`menu-${category.slug}-heading`}>
-            <h2 id={`menu-${category.slug}-heading`} className={groupHeadingClass}>
-              <Link
-                href={`/tools/${category.slug}`}
-                prefetch={false}
-                className="hover:text-white hover:underline"
-                aria-current={pathname === `/tools/${category.slug}` ? 'page' : undefined}
-              >
-                {category.name}
-              </Link>
-              <span className="font-normal tabular-nums">{category.tools.length}</span>
-            </h2>
-            <ul>{category.tools.map(renderMenuItem)}</ul>
-          </section>
-        ))}
-
-        {menuCategories.length === 0 && (
-          <p className="px-2.5 py-5 text-sm text-slate-400" role="status">No tool matches “{menuFilter.trim()}”.</p>
-        )}
-      </nav>
-
-      <div className="border-t border-white/10 p-4 text-xs text-slate-500">
-        <div className="flex items-center justify-between">
-          <span>Free · No signup</span>
-          <a className="hover:text-white" href="https://github.com/hminaya/devtools" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-        </div>
-      </div>
+      {MENU_CATEGORIES.map((category) => (
+        <section key={category.slug} aria-labelledby={`menu-${category.slug}-heading`}>
+          <h2 id={`menu-${category.slug}-heading`} className={groupHeadingClass}>
+            <Link
+              href={`/tools/${category.slug}`}
+              prefetch={false}
+              className="hover:text-white hover:underline"
+              aria-current={pathname === `/tools/${category.slug}` ? 'page' : undefined}
+            >
+              {category.name}
+            </Link>
+            <span className="font-normal tabular-nums">{category.tools.length}</span>
+          </h2>
+          <ul>{category.tools.map(renderMenuItem)}</ul>
+        </section>
+      ))}
     </>
   );
 
   return (
-    <>
-      <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-2 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur lg:hidden">
-        <Link href="/" prefetch={false} className="flex min-w-0 flex-1 items-center gap-2.5" aria-label="developers.do home">
-          <Logo size={30} />
-          <span className="truncate font-bold tracking-tight text-slate-950">developers.do</span>
+    // Below lg the wrapper is display: contents, so the top bar can stick to the page.
+    <aside data-list-open={isListOpen} className="peer contents lg:flex lg:h-screen lg:w-72 lg:shrink-0 lg:flex-col lg:bg-slate-950">
+      <div className="sticky top-0 z-40 flex h-16 items-center gap-3 bg-slate-950 px-4 lg:static lg:h-auto lg:pb-4 lg:pt-5">
+        <Link
+          href="/"
+          prefetch={false}
+          className="mr-auto flex min-w-0 items-center gap-3"
+          aria-label="developers.do home"
+          onClick={() => {
+            setIsListOpen(false);
+            window.dispatchEvent(new Event('reset_tool_search'));
+          }}
+        >
+          <Logo size={34} />
+          <span className="min-w-0">
+            <span className="block truncate text-base font-bold tracking-tight text-white">developers.do</span>
+            <span className="hidden text-xs text-slate-400 lg:block">Tools for building things</span>
+          </span>
         </Link>
         <button
           type="button"
-          className="grid h-10 w-10 place-items-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
-          aria-label="Search tools"
-          onClick={() => openSearch()}
+          className="h-11 shrink-0 rounded-lg border border-white/20 px-4 text-sm font-semibold text-white lg:hidden"
+          aria-controls="tool-navigation"
+          aria-expanded={isListOpen}
+          onClick={toggleMenu}
         >
-          <SearchIcon />
+          {isListOpen ? 'Close' : 'Menu'}
         </button>
-        <button
-          type="button"
-          className="grid h-10 w-10 place-items-center rounded-lg bg-slate-950 text-white"
-          aria-controls="mobile-navigation"
-          aria-expanded={isMobileOpen}
-          aria-label={isMobileOpen ? 'Close navigation' : 'Open navigation'}
-          onClick={() => setIsMobileOpen((open) => !open)}
-        >
-          <MenuIcon open={isMobileOpen} />
-        </button>
-      </header>
+      </div>
 
-      {isMobileOpen && (
-        <button type="button" className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-sm lg:hidden" aria-label="Close navigation" onClick={() => setIsMobileOpen(false)} />
-      )}
-
-      <aside
-        id="mobile-navigation"
-        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-72 max-w-[88vw] flex-col bg-slate-950 shadow-2xl transition-[transform,visibility] duration-200 lg:visible lg:static lg:z-auto lg:w-72 lg:max-w-none lg:shrink-0 lg:translate-x-0 lg:shadow-none ${
-          isMobileOpen ? 'visible translate-x-0' : 'invisible -translate-x-full'
-        }`}
-      >
-        {navigation}
-      </aside>
-
-      {isSearchOpen && (
-        <div
-          ref={dialogRef}
-          className="fixed inset-0 z-[70] flex items-start justify-center bg-slate-950/55 px-4 pt-[8vh] backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Find a developer tool"
-        >
-          <button type="button" className="absolute inset-0" aria-label="Close search" onClick={closeSearch} />
-          <div className="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-            <div className="flex items-center gap-3 border-b border-slate-200 px-4">
-              <SearchIcon />
-              <input
-                ref={searchInputRef}
-                autoFocus
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                className="h-14 min-w-0 flex-1 bg-transparent text-base text-slate-950 outline-none placeholder:text-slate-400"
-                placeholder="Search JSON, SAML, regex, timestamps…"
-                aria-label="Search tools"
-              />
-              <button type="button" className="rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-500 hover:bg-slate-50" onClick={closeSearch}>Esc</button>
-            </div>
-            <div className="max-h-[60vh] overflow-y-auto p-2">
-              <p className="px-3 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                {searchQuery.trim() ? `${results.length} matches` : 'Popular tools'}
-              </p>
-              {results.length > 0 ? results.map((tool) => {
-                const content = (
-                  <>
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-lg" aria-hidden="true">{tool.icon}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold text-slate-900">{tool.name}</span>
-                      <span className="block truncate text-sm text-slate-500">{tool.description}</span>
-                    </span>
-                    <span className="text-xs text-slate-400">{tool.category}</span>
-                  </>
-                );
-                const className = 'flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-slate-50';
-
-                return tool.external ? (
-                  <a key={tool.id} className={className} href={tool.route} target="_blank" rel="noopener noreferrer" onClick={closeSearch}>{content}</a>
-                ) : (
-                  <Link key={tool.id} className={className} href={tool.route} prefetch={false} onClick={closeSearch}>{content}</Link>
-                );
-              }) : (
-                <div className="px-4 py-12 text-center">
-                  <p className="font-semibold text-slate-900">No tools found</p>
-                  <p className="mt-1 text-sm text-slate-500">Try a task like “decode”, “convert”, or “generate”.</p>
-                </div>
-              )}
-            </div>
-            <div className="border-t border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-500">Press <kbd className="font-semibold">/</kbd> anywhere to search</div>
-          </div>
+      {!isHome && (
+        <div className="bg-slate-950 px-4 pb-4">
+          <ToolSearchField
+            search={search}
+            onChange={handleSearchChange}
+            onFocus={() => {
+              if (search.isSearching) showList();
+            }}
+            tone="dark"
+          />
         </div>
       )}
-    </>
+
+      <nav
+        ref={navRef}
+        id="tool-navigation"
+        aria-label="Tool navigation"
+        className={`min-h-dvh border-t border-white/10 bg-slate-950 px-2.5 pb-5 lg:block lg:min-h-0 lg:flex-1 lg:overflow-y-auto ${isListOpen ? 'block' : 'hidden'}`}
+        onClick={(event) => {
+          // Picking the page you are already on should still bring it back.
+          const link = (event.target as HTMLElement).closest('a');
+          if (link?.getAttribute('href') === pathname) setIsListOpen(false);
+        }}
+      >
+        {isSearching ? searchResults : browseMenu}
+      </nav>
+
+      <div className="hidden justify-between border-t border-white/10 p-4 text-xs text-slate-400 lg:flex">
+        <span>Free · No signup</span>
+        <a className="hover:text-white" href="https://github.com/hminaya/devtools" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </aside>
   );
 }
 
