@@ -20,22 +20,26 @@ The few tools that call an external API (iOS App Lookup and API Tester) send inp
 *   **SAML Metadata Generator:** Generate SAML 2.0 EntityDescriptor metadata XML for SPs and IdPs
 *   **SAML Response Validator:** Debug a SAML Response and find out why SSO login is failing
 
-### AI Tools
+### AI Developer Tools
 *   **LLM Cost Calculator:** Compare monthly model costs for input, cached input and output tokens
 *   **Codebase to Prompt:** Turn selected project files into a Markdown prompt with a directory tree
 *   **AI Prompt Sanitizer:** Replace potential secrets, email addresses and IPs with reusable placeholders
 *   **Context Window Calculator:** Measure prompt and file tokens against a context window with room for replies
-*   **MCP Config Generator:** Generate JSON or TOML configurations for local and remote MCP servers
 *   **JS Tokenizers:** Tokenize text using various AI tokenizers
 *   **RAG Chunker:** Split text into retrieval-friendly chunks with overlap and token counts
+*   **Vibe Check:** Generate AI code review, test plan, and production readiness prompts for vibe-coded apps
+
+### AI Agents & MCP
+*   **MCP Config Generator:** Generate JSON or TOML configurations for local and remote MCP servers
+*   **Clawdbot Security Scanner:** Audit Clawdbot/Moltbot/OpenClaw configs for security vulnerabilities
+
+### On-Device AI
 *   **Sentiment Analysis:** Analyze emotional tone of text using AI
 *   **Zero-Shot Classification:** Classify text into custom categories without training using AI
 *   **Sentence Similarity:** Generate embeddings and find semantic similarity between texts using AI
 *   **Question Answering:** Answer questions based on provided context using AI
 *   **Fill-Mask Text Completion:** Complete sentences and predict missing words using AI
 *   **Text Summarization:** Summarize long text into concise overviews using AI
-*   **Text Extractor:** Extract emails, URLs, IPs, dates, and patterns from text
-*   **Vibe Check:** Generate AI code review, test plan, and production readiness prompts for vibe-coded apps
 
 ### Algorithms
 *   **String Similarity:** Compare strings using Jaro-Winkler, Levenshtein, Dice, and Hamming algorithms
@@ -45,6 +49,7 @@ The few tools that call an external API (iOS App Lookup and API Tester) send inp
 *   **SemVer Comparator:** Compare, sort, and validate semantic version strings per SemVer 2.0.0 with prerelease and build metadata support
 
 ### Formatting
+*   **Text Extractor:** Extract emails, URLs, IPs, dates, and patterns from text
 *   **JSON Prettifier:** Format and validate JSON data
 *   **XML/HTML Formatter:** Format, validate, prettify, and minify XML or HTML data
 *   **XML ↔ JSON Converter:** Bidirectional XML-to-JSON and JSON-to-XML converter using the familiar @attr / _text convention; repeated tags collapse into arrays
@@ -123,7 +128,6 @@ The few tools that call an external API (iOS App Lookup and API Tester) send inp
 *   **SHA-1 Hash:** Generate SHA-1 hashes from text
 *   **SHA-256/384/512 Hash:** Generate secure SHA-256, SHA-384, or SHA-512 hashes from text
 *   **HMAC Generator:** Generate HMAC signatures with SHA-1, SHA-256, SHA-384, or SHA-512 and output them as hex, base64, or base64url
-*   **Clawdbot Security Scanner:** Audit Clawdbot/Moltbot/OpenClaw configs for security vulnerabilities
 *   **Certificate & CSR Decoder:** Decode X.509 certificates and PKCS#10 CSRs, including subject, issuer, expiry, SANs, extensions, and key details
 *   **.env Validator & Diff:** Validate .env syntax, catch duplicates and leaked secrets, generate .env.example, diff two environments, and export to JSON, YAML, Docker Compose, or Kubernetes Secrets
 

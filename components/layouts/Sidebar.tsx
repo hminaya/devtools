@@ -26,7 +26,7 @@ const POPULAR_TOOLS = getToolsByIds(POPULAR_TOOL_IDS);
 const MENU_CATEGORIES = TOOL_CATEGORIES.map((category) => ({
   ...category,
   tools: TOOLS.filter((tool) => tool.category === category.name),
-}));
+})).filter((category) => category.tools.length > 0);
 
 // Storage can be unavailable (private mode, blocked site data) or hold stale ids.
 function readRecentToolIds(): string[] {

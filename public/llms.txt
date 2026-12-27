@@ -8,23 +8,29 @@ Markdown mirrors of every tool page hosted on this site are available for AI con
 
 ## Tools
 
-### AI Tools
+### AI Developer Tools
 
 - [LLM Cost Calculator](https://www.developers.do/tools/llm-cost-calculator): Compare monthly model costs for input, cached input and output tokens
 - [Codebase to Prompt](https://www.developers.do/tools/codebase-to-prompt): Turn selected project files into a Markdown prompt with a directory tree
 - [AI Prompt Sanitizer](https://www.developers.do/tools/ai-prompt-sanitizer): Replace potential secrets, email addresses and IPs with reusable placeholders
 - [Context Window Calculator](https://www.developers.do/tools/context-window-calculator): Measure prompt and file tokens against a context window with room for replies
-- [MCP Config Generator](https://www.developers.do/tools/mcp-config-generator): Generate JSON or TOML configurations for local and remote MCP servers
 - [JS Tokenizers](https://www.developers.do/tools/js-tokenizer): Tokenize text using various AI tokenizers
 - [RAG Chunker](https://www.developers.do/tools/rag-chunker): Split text into retrieval-friendly chunks with overlap and token counts
+- [Vibe Check](https://www.developers.do/tools/vibe-check): Generate AI code review, test plan, and production readiness prompts for vibe-coded apps
+
+### AI Agents & MCP
+
+- [MCP Config Generator](https://www.developers.do/tools/mcp-config-generator): Generate JSON or TOML configurations for local and remote MCP servers
+- [Clawdbot Security Scanner](https://www.developers.do/tools/clawdbot-security-scanner): Audit Clawdbot/Moltbot/OpenClaw configs for security vulnerabilities
+
+### On-Device AI
+
 - [Sentiment Analysis](https://www.developers.do/tools/sentiment-analysis): Analyze emotional tone of text using AI
 - [Zero-Shot Classification](https://www.developers.do/tools/zero-shot-classification): Classify text into custom categories without training using AI
 - [Sentence Similarity](https://www.developers.do/tools/sentence-similarity): Generate embeddings and find semantic similarity between texts using AI
 - [Question Answering](https://www.developers.do/tools/question-answering): Answer questions based on provided context using AI
 - [Fill-Mask Text Completion](https://www.developers.do/tools/fill-mask): Complete sentences and predict missing words using AI
 - [Text Summarization](https://www.developers.do/tools/text-summarization): Summarize long text into concise overviews using AI
-- [Text Extractor](https://www.developers.do/tools/text-extractor): Extract emails, URLs, IPs, dates, and patterns from text
-- [Vibe Check](https://www.developers.do/tools/vibe-check): Generate AI code review, test plan, and production readiness prompts for vibe-coded apps
 
 ### Formatting
 
@@ -56,6 +62,7 @@ Markdown mirrors of every tool page hosted on this site are available for AI con
 - [CSV Viewer / Table Explorer](https://www.developers.do/tools/csv-viewer): Paste CSV and explore it as a sortable, searchable table with sticky headers — no spreadsheet required
 - [SQL Formatter](https://www.developers.do/tools/sql-formatter): Format and prettify SQL queries with support for MySQL, PostgreSQL, SQLite, and more
 - [String Case Converter](https://www.developers.do/tools/string-case-converter): Convert text between camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, dot.case, path/case, title, and sentence case
+- [Text Extractor](https://www.developers.do/tools/text-extractor): Extract emails, URLs, IPs, dates, and patterns from text
 - [Text Statistics](https://www.developers.do/tools/text-statistics): Live word, character, sentence, line, and paragraph counts with reading time and average length stats
 - [Line Sorter & Deduplicator](https://www.developers.do/tools/line-sorter-dedup): Sort lines alphabetically, numerically, by length, with optional deduplication and trimming
 - [String Escape / Unescape](https://www.developers.do/tools/string-escape): Escape and unescape text for JSON, XML, CSV, regex, or POSIX shell contexts
@@ -126,7 +133,6 @@ Markdown mirrors of every tool page hosted on this site are available for AI con
 - [SHA-1 Hash](https://www.developers.do/tools/sha1-generator): Generate SHA-1 hashes from text
 - [SHA-256/384/512 Hash](https://www.developers.do/tools/sha256-generator): Generate secure SHA-256, SHA-384, or SHA-512 hashes from text
 - [HMAC Generator](https://www.developers.do/tools/hmac-generator): Generate HMAC signatures with SHA-1, SHA-256, SHA-384, or SHA-512 — output as hex, base64, or base64url
-- [Clawdbot Security Scanner](https://www.developers.do/tools/clawdbot-security-scanner): Audit Clawdbot/Moltbot/OpenClaw configs for security vulnerabilities
 - [.env Validator & Diff](https://www.developers.do/tools/env-validator): Validate .env syntax, catch duplicates and leaked secrets, generate .env.example, diff two environments, and export to JSON, YAML, Docker Compose, or Kubernetes Secrets
 - [Certificate & CSR Decoder](https://www.developers.do/tools/csr-decoder): Decode X.509 certificates and PKCS#10 CSRs — subject, issuer, expiry, SANs, extensions, and key details
 

@@ -7,12 +7,15 @@ export const LAST_MODIFIED = new Date('2026-07-12');
 export interface ToolCategory {
   name: string;
   slug: string;
+  parent?: string;
   description: string;
 }
 
 export const TOOL_CATEGORY_ORDER = [
   'SAML',
-  'AI Tools',
+  'AI Developer Tools',
+  'AI Agents & MCP',
+  'On-Device AI',
   'Algorithms',
   'Formatting',
   'Obfuscation',
@@ -33,7 +36,25 @@ export const TOOL_CATEGORIES: ToolCategory[] = [
   {
     name: 'AI Tools',
     slug: 'ai-tools',
-    description: 'Browser-based AI utilities for tokenization, summarization, classification, similarity, and text analysis.',
+    description: 'Explore tools for building AI applications, configuring agents and running models in your browser.',
+  },
+  {
+    name: 'AI Developer Tools',
+    slug: 'ai-developer-tools',
+    parent: 'AI Tools',
+    description: 'Estimate token costs, plan context windows, prepare prompts and split documents for retrieval.',
+  },
+  {
+    name: 'AI Agents & MCP',
+    slug: 'ai-agents-and-mcp',
+    parent: 'AI Tools',
+    description: 'Generate MCP client configurations and check AI agent settings for security risks.',
+  },
+  {
+    name: 'On-Device AI',
+    slug: 'on-device-ai',
+    parent: 'AI Tools',
+    description: 'Analyze, compare and summarize text with models that run in your browser. The first use downloads model files.',
   },
   {
     name: 'Algorithms',
@@ -97,7 +118,8 @@ export function getCategoryBySlug(slug: string): ToolCategory | undefined {
 }
 
 export function getToolsByCategory(category: string): Tool[] {
-  return TOOLS.filter((tool) => tool.category === category);
+  const children = TOOL_CATEGORIES.filter((item) => item.parent === category);
+  return TOOLS.filter((tool) => tool.category === category || children.some((item) => item.name === tool.category));
 }
 
 export function getInternalCategoryTools(category: string): Tool[] {

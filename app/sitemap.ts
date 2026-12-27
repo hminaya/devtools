@@ -2,13 +2,12 @@ import type { MetadataRoute } from 'next';
 
 export const dynamic = 'force-static';
 import { TOOLS } from '../config/tools';
-import { BASE_URL, LAST_MODIFIED, TOOL_CATEGORIES, getInternalCategoryTools } from '../config/seo';
+import { BASE_URL, LAST_MODIFIED, TOOL_CATEGORIES, getToolsByCategory, getInternalCategoryTools } from '../config/seo';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const toLastModified = (updatedAt: string) => new Date(updatedAt);
   const categoryLastModified = (categoryName: string) => {
-    const timestamps = TOOLS
-      .filter((tool) => tool.category === categoryName)
+    const timestamps = getToolsByCategory(categoryName)
       .map((tool) => toLastModified(tool.updatedAt).getTime());
 
     return timestamps.length > 0 ? new Date(Math.max(...timestamps)) : LAST_MODIFIED;

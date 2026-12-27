@@ -13,9 +13,9 @@ DevTools is a suite of browser-based utilities for software developers built wit
 
 ## Tool Categories
 
-### AI Tools
+### AI Developer Tools
 
-Category URL: https://www.developers.do/tools/ai-tools
+Category URL: https://www.developers.do/tools/ai-developer-tools
 
 #### LLM Cost Calculator
 URL: https://www.developers.do/tools/llm-cost-calculator
@@ -41,12 +41,6 @@ Markdown: https://www.developers.do/tools/context-window-calculator.md
 
 Measure prompt and file tokens against a context window with room for replies
 
-#### MCP Config Generator
-URL: https://www.developers.do/tools/mcp-config-generator
-Markdown: https://www.developers.do/tools/mcp-config-generator.md
-
-Generate JSON or TOML configurations for local and remote MCP servers
-
 #### JS Tokenizers
 URL: https://www.developers.do/tools/js-tokenizer
 Markdown: https://www.developers.do/tools/js-tokenizer.md
@@ -58,6 +52,32 @@ URL: https://www.developers.do/tools/rag-chunker
 Markdown: https://www.developers.do/tools/rag-chunker.md
 
 Split text into retrieval-friendly chunks with overlap and token counts
+
+#### Vibe Check
+URL: https://www.developers.do/tools/vibe-check
+Markdown: https://www.developers.do/tools/vibe-check.md
+
+Generate AI code review, test plan, and production readiness prompts for vibe-coded apps
+
+### AI Agents & MCP
+
+Category URL: https://www.developers.do/tools/ai-agents-and-mcp
+
+#### MCP Config Generator
+URL: https://www.developers.do/tools/mcp-config-generator
+Markdown: https://www.developers.do/tools/mcp-config-generator.md
+
+Generate JSON or TOML configurations for local and remote MCP servers
+
+#### Clawdbot Security Scanner
+URL: https://www.developers.do/tools/clawdbot-security-scanner
+Markdown: https://www.developers.do/tools/clawdbot-security-scanner.md
+
+Audit Clawdbot/Moltbot/OpenClaw configs for security vulnerabilities
+
+### On-Device AI
+
+Category URL: https://www.developers.do/tools/on-device-ai
 
 #### Sentiment Analysis
 URL: https://www.developers.do/tools/sentiment-analysis
@@ -118,18 +138,6 @@ URL: https://www.developers.do/tools/text-summarization
 Markdown: https://www.developers.do/tools/text-summarization.md
 
 Summarize long text into concise overviews using AI
-
-#### Text Extractor
-URL: https://www.developers.do/tools/text-extractor
-Markdown: https://www.developers.do/tools/text-extractor.md
-
-Extract emails, URLs, IPs, dates, and patterns from text
-
-#### Vibe Check
-URL: https://www.developers.do/tools/vibe-check
-Markdown: https://www.developers.do/tools/vibe-check.md
-
-Generate AI code review, test plan, and production readiness prompts for vibe-coded apps
 
 ### Formatting
 
@@ -495,6 +503,12 @@ URL: https://www.developers.do/tools/string-case-converter
 Markdown: https://www.developers.do/tools/string-case-converter.md
 
 Convert text between camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, dot.case, path/case, title, and sentence case
+
+#### Text Extractor
+URL: https://www.developers.do/tools/text-extractor
+Markdown: https://www.developers.do/tools/text-extractor.md
+
+Extract emails, URLs, IPs, dates, and patterns from text
 
 #### Text Statistics
 URL: https://www.developers.do/tools/text-statistics
@@ -1028,12 +1042,6 @@ URL: https://www.developers.do/tools/hmac-generator
 Markdown: https://www.developers.do/tools/hmac-generator.md
 
 Generate HMAC signatures with SHA-1, SHA-256, SHA-384, or SHA-512 — output as hex, base64, or base64url
-
-#### Clawdbot Security Scanner
-URL: https://www.developers.do/tools/clawdbot-security-scanner
-Markdown: https://www.developers.do/tools/clawdbot-security-scanner.md
-
-Audit Clawdbot/Moltbot/OpenClaw configs for security vulnerabilities
 
 #### .env Validator & Diff
 URL: https://www.developers.do/tools/env-validator
