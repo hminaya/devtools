@@ -17,6 +17,36 @@ DevTools is a suite of browser-based utilities for software developers built wit
 
 Category URL: https://www.developers.do/tools/ai-tools
 
+#### LLM Cost Calculator
+URL: https://www.developers.do/tools/llm-cost-calculator
+Markdown: https://www.developers.do/tools/llm-cost-calculator.md
+
+Compare monthly model costs for input, cached input and output tokens
+
+#### Codebase to Prompt
+URL: https://www.developers.do/tools/codebase-to-prompt
+Markdown: https://www.developers.do/tools/codebase-to-prompt.md
+
+Turn selected project files into a Markdown prompt with a directory tree
+
+#### AI Prompt Sanitizer
+URL: https://www.developers.do/tools/ai-prompt-sanitizer
+Markdown: https://www.developers.do/tools/ai-prompt-sanitizer.md
+
+Replace potential secrets, email addresses and IPs with reusable placeholders
+
+#### Context Window Calculator
+URL: https://www.developers.do/tools/context-window-calculator
+Markdown: https://www.developers.do/tools/context-window-calculator.md
+
+Measure prompt and file tokens against a context window with room for replies
+
+#### MCP Config Generator
+URL: https://www.developers.do/tools/mcp-config-generator
+Markdown: https://www.developers.do/tools/mcp-config-generator.md
+
+Generate JSON or TOML configurations for local and remote MCP servers
+
 #### JS Tokenizers
 URL: https://www.developers.do/tools/js-tokenizer
 Markdown: https://www.developers.do/tools/js-tokenizer.md

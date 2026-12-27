@@ -21,6 +21,11 @@ The few tools that call an external API (iOS App Lookup and API Tester) send inp
 *   **SAML Response Validator:** Debug a SAML Response and find out why SSO login is failing
 
 ### AI Tools
+*   **LLM Cost Calculator:** Compare monthly model costs for input, cached input and output tokens
+*   **Codebase to Prompt:** Turn selected project files into a Markdown prompt with a directory tree
+*   **AI Prompt Sanitizer:** Replace potential secrets, email addresses and IPs with reusable placeholders
+*   **Context Window Calculator:** Measure prompt and file tokens against a context window with room for replies
+*   **MCP Config Generator:** Generate JSON or TOML configurations for local and remote MCP servers
 *   **JS Tokenizers:** Tokenize text using various AI tokenizers
 *   **RAG Chunker:** Split text into retrieval-friendly chunks with overlap and token counts
 *   **Sentiment Analysis:** Analyze emotional tone of text using AI
