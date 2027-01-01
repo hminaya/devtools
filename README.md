@@ -136,19 +136,11 @@ The few tools that call an external API (iOS App Lookup and API Tester) send inp
 
 ### Apps
 *   **iOS App Lookup:** Look up iOS app metadata from the App Store using bundle ID
-*   **Agent Helper:** AI assistant for building and debugging software agents
-*   **GameWobble:** Free bite-sized browser games you can play instantly with no downloads or signup
-*   **Terremoto:** iOS app for tracking earthquakes in real-time
-*   **FedPulse:** iOS app to search, save, and track federal government jobs
-*   **FAA Part 107 Quiz Prep:** iOS app for FAA Part 107 drone pilot certification exam preparation
-*   **Citizenship Test Prep:** iOS app for US citizenship naturalization test preparation
-*   **ClawPet:** iOS virtual desktop pet that visualizes bot activity in real-time
-*   **Tech - Interview Prep:** iOS app for technical interview prep with 1,400+ questions across AI, system design, and more
-*   **DownRangeHQ Shot Timer:** iOS and Apple Watch shot timer and drill tracker for competition shooters
-*   **Melody Island: Kids Piano:** iOS piano app for kids with colorful keys, adventure levels, and guided songs
-*   **ColorPop Calculator:** iOS calculator for kids ages 4-8 with visual object-based math
-*   **Phlebotomy Technician ExamPrep:** iOS app for NHA Certified Phlebotomy Technician exam preparation
-*   **CCMA Exam Prep:** iOS app for Certified Clinical Medical Assistant exam preparation
+*   **Silicon Scope:** System monitor for Mac, iPhone, iPad and Windows with live CPU, GPU and memory readings
+*   **Netvitals:** Network monitor for Mac, iPhone and iPad with Wi-Fi and IP details, live latency and a speed test
+*   **Disk Ledger:** See what fills your drives on Mac, iPhone and iPad, to scale. Coming soon
+*   **Powervitals:** Battery monitor for Mac, iPhone and iPad with drain rate, time left and charging history
+*   **Tech Interview Quiz:** iPhone and iPad app for technical interview prep with 1,460+ questions across AI, system design, and more
 
 ## View Live
 

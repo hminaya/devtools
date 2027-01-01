@@ -87,19 +87,11 @@ Markdown mirrors of every tool page hosted on this site are available for AI con
 ### Apps
 
 - [iOS App Lookup](https://www.developers.do/tools/ios-app-lookup): Look up iOS app metadata from the App Store using bundle ID
-- [Agent Helper](https://agenthelper.developers.do): AI assistant for building and debugging software agents
-- [GameWobble](https://gamewobble.com): Free bite-sized browser games you can play instantly with no downloads or signup
-- [Terremoto](https://terremoto.developers.do): iOS app for tracking earthquakes in real-time
-- [FedPulse](https://fedpulse.developers.do): iOS app to search, save, and track federal government jobs
-- [FAA Part 107 Quiz Prep](https://part107.developers.do): iOS app for FAA Part 107 drone pilot certification exam preparation
-- [Citizenship Test Prep](https://citizenshiptest.developers.do): iOS app for US citizenship naturalization test preparation
-- [ClawPet](https://clawpet.clawpantry.com): iOS virtual desktop pet that visualizes bot activity in real-time
-- [Tech - Interview Prep](https://apps.apple.com/us/app/tech-interview-prep/id6785688459): iOS app for technical interview prep with 1,400+ questions across AI, system design, and more
-- [DownRangeHQ Shot Timer](https://apps.apple.com/us/app/downrangehq-shot-timer/id6783020376): iOS and Apple Watch shot timer and drill tracker for competition shooters
-- [Melody Island: Kids Piano](https://apps.apple.com/us/app/melody-island-kids-piano/id6785279265): iOS piano app for kids with colorful keys, adventure levels, and guided songs
-- [ColorPop Calculator](https://apps.apple.com/us/app/colorpop-calculator/id6785313208): iOS calculator for kids ages 4-8 with visual object-based math
-- [Phlebotomy Technician ExamPrep](https://apps.apple.com/us/app/phlebotomy-technician-examprep/id6758586662): iOS app for NHA Certified Phlebotomy Technician exam preparation
-- [CCMA Exam Prep](https://apps.apple.com/us/app/ccma-exam-prep/id6758587083): iOS app for Certified Clinical Medical Assistant exam preparation
+- [Silicon Scope](https://siliconscope.developers.do): System monitor for Mac, iPhone, iPad and Windows with live CPU, GPU and memory readings
+- [Netvitals](https://apps.apple.com/us/app/netvitals-wi-fi-ip-info/id6814638177): Network monitor for Mac, iPhone and iPad with Wi-Fi and IP details, live latency and a speed test
+- [Disk Ledger](https://siliconscope.developers.do/#diskledger): See what fills your drives on Mac, iPhone and iPad, to scale. Coming soon
+- [Powervitals](https://apps.apple.com/us/app/powervitals-battery-monitor/id6850009283): Battery monitor for Mac, iPhone and iPad with drain rate, time left and charging history
+- [Tech Interview Quiz](https://apps.apple.com/us/app/tech-interview-quiz-swe-prep/id6785688459): iPhone and iPad app for technical interview prep with 1,460+ questions across AI, system design, and more
 
 ### Generators
 
